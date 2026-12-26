@@ -14,11 +14,12 @@ when the game exits.
 It starts faster and writes nothing to the Temp folder, because the single-file version unpacks itself
 to Temp on every launch.
 
-The build keeps its downloads in `.cache/` inside this project rather than in your user profile.
+The first build takes longer because it downloads its tools. They are kept in `%LOCALAPPDATA%\electron` and
+`%LOCALAPPDATA%\electron-builder` for next time.
 
 **If the build stops with "Cannot create symbolic link" or "A required privilege is not held":** Windows
 blocks a tool the build unpacks. Fix it once by turning on Developer Mode (Settings > System > For developers)
-or by running the terminal as Administrator, then run the build again. Delete the `.cache` folder first if it
+or by running the terminal as Administrator, then run the build again. Delete `%LOCALAPPDATA%\electron-builder\Cache` first if it
 was left half-finished.
 
 Keep the project in a normal folder such as `C:\TouchArcade`, not Program Files, because the launcher

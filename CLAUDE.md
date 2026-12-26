@@ -11,7 +11,7 @@ end users. Keep it in sync when behavior they can see changes.
 - `npm run dist:folder` builds `dist/win-unpacked/`.
 - `npm run package` runs `dist:folder`, then `scripts/package.js`, and produces `dist/Touch Arcade/` and `dist/Touch Arcade.zip`.
 
-Builds set `ELECTRON_CACHE`/`ELECTRON_BUILDER_CACHE` to `./.cache` and turn off code signing.
+Builds turn off code signing. Electron and the build tools are cached in `%LOCALAPPDATA%`, not in the project.
 If a build fails with a symbolic link error, the fix is Windows Developer Mode or an Administrator terminal.
 
 ## Layout
