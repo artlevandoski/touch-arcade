@@ -6,7 +6,7 @@ when the game exits.
 
 ## Run
 1. Install Node.js (LTS).
-2. In this folder: `npm install` then `npm start`.
+2. In this folder: `npm install` then `npm start`. The first start takes longer because it downloads Electron.
 
 ## Build the Windows program
 `npm run dist` creates **dist/Touch Arcade.exe**, a single portable file you can put anywhere.

@@ -1,7 +1,7 @@
 {
   "name": "touch-arcade",
   "productName": "Touch Arcade",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Touch-friendly arcade style game launcher",
   "main": "main.js",
   "scripts": {
@@ -11,9 +11,9 @@
     "package": "npm run dist:folder && node scripts/package.js"
   },
   "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.0.0",
-    "cross-env": "^7.0.3"
+    "cross-env": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "local.touch.arcade",
@@ -28,8 +28,5 @@
       "icon": "build/icon.ico",
       "artifactName": "${productName}.${ext}"
     }
-  },
-  "allowScripts": {
-    "electron@33.4.11": true
   }
 }

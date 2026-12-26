@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Touch Arcade is a fullscreen, touch-friendly game launcher for Windows, built with Electron 33.
+Touch Arcade is a fullscreen, touch-friendly game launcher for Windows, built with Electron 45.
 It is plain JavaScript with no framework, bundler, test suite or linter. The README is written for
 end users. Keep it in sync when behavior they can see changes.
 
