@@ -58,9 +58,15 @@ this folder automatically the first time you start, as long as there is no `game
 The originals are left in place.
 
 ## Upgrading
-Unzip the new version over your existing folder and choose to replace files. The upgrade contains only
-program files, so your `games.json` and `artwork/` are never overwritten. Then run `npm install` and
-`npm start` (or `npm run dist`).
+**Don't unzip a new version over your existing folder.** The zip contains an empty `games.json`, which would
+replace your game list. Instead:
+
+1. Close Touch Arcade and unzip the new version to a new folder.
+2. Copy `games.json`, `artwork/` and `games/` from your old folder into the new one, replacing the empty ones.
+3. Start the new `Touch Arcade.exe` and check that your games are there. Then you can delete the old folder.
+
+If you run Touch Arcade from the source code, update the code with `git pull`, then run `npm install` and `npm start`.
+Your `games.json` and `artwork/` aren't part of the source code, so they stay as they are.
 
 If a new version changes how `games.json` is stored, the launcher converts it on first start and keeps a
 `games.before-v<N>.bak` copy. A `games.json` from a newer launcher than the one you are running is refused
