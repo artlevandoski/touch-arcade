@@ -118,7 +118,19 @@ function writeRaw(raw) {
 function artUrl(file) {
   if (!file) return null;
   const full = path.isAbsolute(file) ? file : path.join(artDir, file);
-  return fs.existsSync(full) ? pathToFileURL(full).href : null;
+  // the time stamp makes a replaced image with the same file name show up right away
+  return fs.existsSync(full) ? `${pathToFileURL(full).href}?v=${fs.statSync(full).mtimeMs}` : null;
+}
+
+// Remove images this app copied in for a game (named "<id>-<slot>.<ext>") that no game uses any more
+function removeUnusedArt(id, games) {
+  if (!fs.existsSync(artDir)) return;
+  const used = new Set(games.flatMap((g) => [g.cover, g.background, g.logo]).filter(Boolean).map((f) => path.basename(f).toLowerCase()));
+  const own = new RegExp(`^${safeId(id)}-(cover|background|logo)\\.\\w+$`, 'i');
+  for (const f of fs.readdirSync(artDir)) {
+    if (!own.test(f) || used.has(f.toLowerCase())) continue;
+    try { fs.rmSync(path.join(artDir, f)); } catch { /* in use; a later save tries again */ }
+  }
 }
 
 function loadConfig() {
@@ -196,7 +208,8 @@ function restoreLauncher() {
 // If "watchProcess" is set, wait until that process is gone before returning.
 function waitForProcessGone(imageName, done) {
   const check = () => {
-    execFile('tasklist', ['/FI', `IMAGENAME eq ${imageName}`, '/NH'], (err, out) => {
+    // CSV because the default table cuts names off at 25 characters
+    execFile('tasklist', ['/FI', `IMAGENAME eq ${imageName}`, '/NH', '/FO', 'CSV'], (err, out) => {
       if (!err && out.toLowerCase().includes(imageName.toLowerCase())) setTimeout(check, 1500);
       else done();
     });
@@ -286,7 +299,7 @@ ipcMain.handle('pick-art', async (_e, id, slot) => {
     fs.mkdirSync(artDir, { recursive: true });
     const file = `${safeId(id)}-${slot}${path.extname(src).toLowerCase()}`;
     fs.copyFileSync(src, path.join(artDir, file));
-    return { ok: true, file, url: `${artUrl(file)}?v=${Date.now()}` };
+    return { ok: true, file, url: artUrl(file) };
   } catch (e) {
     return { ok: false, error: `Could not copy the image: ${e.message}` };
   }
@@ -300,19 +313,14 @@ ipcMain.handle('save-game', (_e, g) => wrap(() => {
   if (!cleaned.title || !cleaned.exe) throw new Error('A title and a game file are required.');
   if (i >= 0) raw.games[i] = cleaned; else raw.games.push(cleaned);
   writeRaw(raw);
+  removeUnusedArt(id, raw.games);
 }));
 
 ipcMain.handle('delete-game', (_e, id) => wrap(() => {
   const raw = readRaw();
-  const g = raw.games.find((x) => x.id === id);
   raw.games = raw.games.filter((x) => x.id !== id);
   writeRaw(raw);
-  // remove artwork this app copied in (files named "<id>-...")
-  if (g) {
-    for (const f of [g.cover, g.background, g.logo]) {
-      if (f && !path.isAbsolute(f) && f.startsWith(`${safeId(id)}-`)) fs.rmSync(path.join(artDir, f), { force: true });
-    }
-  }
+  removeUnusedArt(id, raw.games);
 }));
 
 ipcMain.handle('move-game', (_e, id, delta) => wrap(() => {

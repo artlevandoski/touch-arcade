@@ -49,6 +49,7 @@ function setBackground(url) {
 }
 
 function select(i) {
+  if (!games.length) return;
   idx = Math.max(0, Math.min(games.length - 1, i));
   dx = 0;
   const g = games[idx];
@@ -116,6 +117,7 @@ $('#confirmYes').addEventListener('click', () => { $('#confirm').hidden = true; 
 /* Swipe and tap on the carousel (touch, pen and mouse) */
 let down = null;
 stage.addEventListener('pointerdown', (e) => {
+  if (!games.length) return;
   down = { x: e.clientX, t: performance.now(), moved: false, card: e.target.closest('.card') };
   track.classList.add('dragging');
 });
