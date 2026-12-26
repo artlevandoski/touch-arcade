@@ -81,7 +81,7 @@ You can still edit `games.json` (a `games.json.bak` copy is kept on each save). 
 |---|---|
 | `id` | unique name (optional) |
 | `title`, `description`, `tags` | text shown on the selection screen |
-| `exe` | full path to the game's .exe (use `\\` in paths) |
+| `exe` | full path to the game's .exe, .bat or .cmd (use `\\` in paths) |
 | `args` | optional command line arguments |
 | `cwd` | optional working folder (defaults to the exe's folder) |
 | `cover` | portrait card image in `artwork` (about 600x840) |

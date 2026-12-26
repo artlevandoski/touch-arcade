@@ -204,6 +204,16 @@ function waitForProcessGone(imageName, done) {
   setTimeout(check, 4000); // give the real process time to appear
 }
 
+// Windows can't start .bat and .cmd files directly, so those go through cmd.exe.
+// The outer quotes are the pair that "cmd /s /c" strips off.
+function startGame(exePath, args, cwd) {
+  const options = { cwd, stdio: 'ignore' };
+  if (!/\.(bat|cmd)$/i.test(exePath)) return spawn(exePath, args, options);
+  const quoted = args.map((a) => (/^[\w./\\:=-]+$/.test(a) ? a : `"${a}"`));
+  const line = [`"${exePath}"`, ...quoted].join(' ');
+  return spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `"${line}"`], { ...options, windowsVerbatimArguments: true });
+}
+
 /* ---------- IPC ---------- */
 
 ipcMain.handle('get-games', () => {
@@ -226,11 +236,14 @@ ipcMain.handle('launch-game', (_e, id) => {
   const exePath = resolveExe(game.exe);
   if (!fs.existsSync(exePath)) return { ok: false, error: `File not found: ${exePath}` };
 
+  let child;
+  try {
+    child = startGame(exePath, game.args || [], game.cwd ? resolveExe(game.cwd) : path.dirname(exePath));
+  } catch (e) {
+    // some failures are thrown right away instead of arriving as an 'error' event
+    return { ok: false, error: `Could not start ${game.title}: ${e.message}` };
+  }
   gameRunning = true;
-  const child = spawn(exePath, game.args || [], {
-    cwd: game.cwd ? resolveExe(game.cwd) : path.dirname(exePath),
-    stdio: 'ignore',
-  });
 
   child.once('spawn', () => win && win.hide());
   child.once('error', (err) => {
